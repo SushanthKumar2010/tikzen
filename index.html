@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TIKZEN — Book everything you do for fun</title>
+<meta name="description" content="TIKZEN — movies, events, activities, play zones, IPL and dining, all in one place." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23cc785c'/><text x='16' y='23' font-size='20' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>T</text></svg>" />
+<style>
+/* ============================================================
+   TIKZEN — Claude-style minimal theme.
+   Warm cream canvas, near-black ink, single clay accent,
+   hairline borders, generous whitespace, almost no gradients.
+   Re-skin everything from the :root tokens below.
+   ============================================================ */
+:root{
+  /* canvas */
+  --bg:#f5f1ea; --surface:#fffdf9; --surface-2:#efe9df;
+  --line:#e2dacb; --line-2:#d3c9b6;
+  /* ink */
+  --text:#1f1c18; --muted:#6b6357; --muted-2:#9a9285;
+  /* single accent — clay/terracotta */
+  --clay:#cc785c; --clay-deep:#b5654c; --clay-soft:#f0e2da;
+  /* semantic */
+  --good:#4f7a52; --amber:#b5854b;
+  --grad:var(--clay); --grad-soft:var(--clay-soft);
+  --r-sm:7px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+  --bar-h:64px; --nav-h:56px; --maxw:1200px;
+  --shadow:0 1px 2px rgba(31,28,24,.04), 0 8px 24px -18px rgba(31,28,24,.25);
+  --shadow-2:none;
+  --fd:"Fraunces",Georgia,serif; --fb:"Inter",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+img{display:block;max-width:100%}
+::selection{background:var(--clay-soft);color:var(--clay-deep)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* inline icon wrapper */
+.i{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.i svg{display:block}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar-h);display:flex;align-items:center;gap:20px;
+  padding:0 32px;background:rgba(245,241,234,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--fd);font-weight:600;font-size:23px;letter-spacing:-.3px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo .mark{width:30px;height:30px;border-radius:8px;background:var(--clay);display:grid;place-items:center;color:#fff;font-size:16px;font-weight:600;font-family:var(--fb)}
+.logo .z{color:var(--clay)}
+.search{margin-left:14px;flex:1;max-width:420px;display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
+  padding:9px 15px;border-radius:99px;color:var(--muted-2);font-size:14px;transition:.2s}
+.search:focus-within{border-color:var(--clay)}
+.search .i{color:var(--muted-2)}
+.search input{flex:1;background:none;border:none;outline:none;color:var(--text);font:inherit}
+.search input::placeholder{color:var(--muted-2)}
+.city{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);border:1px solid var(--line);padding:8px 14px;border-radius:99px;cursor:pointer;transition:.2s}
+.city:hover{border-color:var(--clay)}
+.city .i{color:var(--clay)}
+.city b{color:var(--text);font-weight:600}
+.signin{font-weight:600;font-size:14px;padding:9px 18px;border-radius:99px;background:var(--clay);color:#fff;transition:.2s}
+.signin:hover{background:var(--clay-deep)}
+
+/* ---------- nav: gliding pill ---------- */
+.nav{position:sticky;top:var(--bar-h);z-index:49;background:rgba(245,241,234,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-inner{position:relative;display:flex;gap:2px;max-width:var(--maxw);margin:0 auto;padding:8px 24px;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-pill{position:absolute;top:8px;left:0;height:calc(var(--nav-h) - 16px);border-radius:99px;background:var(--clay-soft);transition:transform .35s cubic-bezier(.4,.9,.3,1),width .35s cubic-bezier(.4,.9,.3,1);z-index:0;pointer-events:none}
+.nav-link{position:relative;z-index:1;white-space:nowrap;padding:11px 18px;border-radius:99px;font-weight:500;font-size:14.5px;color:var(--muted);display:flex;align-items:center;gap:8px;transition:color .25s}
+.nav-link .ico{display:inline-flex;align-items:center;justify-content:center}
+.nav-link .ico svg{display:block}
+.nav-link[aria-current="true"]{color:var(--clay-deep);font-weight:600}
+.nav-link:not([aria-current="true"]):hover{color:var(--text)}
+
+/* ---------- layout ---------- */
+main{max-width:var(--maxw);margin:0 auto;padding:34px 24px 120px}
+.view{animation:rise .4s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stagger>*{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+.stagger>*:nth-child(1){animation-delay:.02s}.stagger>*:nth-child(2){animation-delay:.04s}
+.stagger>*:nth-child(3){animation-delay:.06s}.stagger>*:nth-child(4){animation-delay:.08s}
+.stagger>*:nth-child(5){animation-delay:.1s}.stagger>*:nth-child(6){animation-delay:.12s}
+.stagger>*:nth-child(7){animation-delay:.14s}.stagger>*:nth-child(8){animation-delay:.16s}
+
+.crumbs{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:20px;flex-wrap:wrap}
+.crumbs button{color:var(--clay-deep);font-weight:600}
+.crumbs button:hover{text-decoration:underline}
+.crumbs .sep{opacity:.5}
+.page-title{font-family:var(--fd);font-size:34px;font-weight:500;letter-spacing:-.5px;margin-bottom:6px}
+.page-title .i{color:var(--clay);vertical-align:-2px}
+.page-sub{color:var(--muted);margin-bottom:26px;font-size:15px}
+
+/* hero — flat, editorial, no glow */
+.hero{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:52px 44px;border:1px solid var(--line);margin-bottom:36px;background:var(--surface)}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;font-weight:600;color:var(--clay-deep);margin-bottom:18px}
+.hero .eyebrow::before{content:"";width:22px;height:1px;background:var(--clay)}
+.hero h1{font-family:var(--fd);font-size:clamp(34px,4.4vw,54px);line-height:1.06;letter-spacing:-1px;max-width:18ch;font-weight:500}
+.hero h1 em{font-style:italic;color:var(--clay)}
+.hero p{color:var(--muted);margin-top:18px;max-width:54ch;font-size:16.5px}
+.hero .chips{display:flex;gap:11px;margin-top:28px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);background:transparent;padding:9px 16px;border-radius:99px;font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:8px;transition:.2s;cursor:pointer;color:var(--muted)}
+.chip:hover{border-color:var(--clay);color:var(--text)}
+.chip .i{color:var(--clay)}
+
+/* section heading */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:40px 0 20px;gap:20px}
+.sec-head .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--clay-deep);font-weight:600;margin-bottom:6px}
+.sec-head h2{font-family:var(--fd);font-size:25px;font-weight:500;letter-spacing:-.4px}
+.sec-head .link{font-size:13.5px;color:var(--muted);font-weight:600}
+.sec-head .link:hover{color:var(--clay-deep)}
+
+/* grids */
+.grid{display:grid;gap:22px}
+.grid.posters{grid-template-columns:repeat(auto-fill,minmax(184px,1fr))}
+.grid.cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.grid.tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+
+/* poster card */
+.poster{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;cursor:pointer;transition:transform .25s cubic-bezier(.2,.7,.3,1),border-color .25s,box-shadow .25s}
+.poster:hover{transform:translateY(-4px);border-color:var(--line-2);box-shadow:var(--shadow)}
+.poster .imgwrap{position:relative;overflow:hidden}
+.poster img{aspect-ratio:3/4.3;object-fit:cover;width:100%;transition:transform .4s cubic-bezier(.2,.7,.3,1)}
+.poster:hover img{transform:scale(1.04)}
+.poster .rtag{position:absolute;top:10px;left:10px;background:rgba(255,253,249,.92);color:var(--good);font-weight:600;font-size:12.5px;padding:4px 9px;border-radius:99px;display:flex;align-items:center;gap:4px}
+.poster .body{padding:13px 14px 16px}
+.poster .t{font-weight:600;font-size:15.5px;line-height:1.25}
+.poster .meta{color:var(--muted);font-size:12.5px;margin-top:5px}
+
+/* generic card */
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:0;cursor:pointer;overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.3,1),border-color .25s,box-shadow .25s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-4px);border-color:var(--line-2);box-shadow:var(--shadow)}
+.card .banner{height:6px;position:relative;padding:0;background:var(--clay-soft)}
+.card .cbody{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .cbody .kicker{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--clay-deep);font-weight:600}
+.card .t{font-weight:600;font-size:17px;line-height:1.3;font-family:var(--fd)}
+.card .meta{color:var(--muted);font-size:13px}
+.card .offerline{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--clay-deep);font-weight:600}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+.price{color:var(--amber);font-weight:600}
+.price small{color:var(--muted);font-weight:500}
+.free{color:var(--good);font-weight:600}
+.rating{color:var(--good);font-weight:600;font-size:13px;display:inline-flex;gap:4px;align-items:center}
+.rating .i{color:var(--good)}
+
+/* category tile */
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:24px 14px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.tile:hover{transform:translateY(-3px);border-color:var(--clay)}
+.tile .ico{display:inline-flex;align-items:center;justify-content:center;color:var(--clay)}
+.tile .ico svg{display:block}
+.tile .label{font-weight:500;font-size:14px;margin-top:11px}
+.tile.active{border-color:var(--clay);background:var(--clay-soft)}
+
+/* distance pill */
+.dist{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:99px}
+.dist .i{color:var(--clay)}
+.dist b{color:var(--text);font-weight:600}
+
+/* filters */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.filter{border:1px solid var(--line);padding:9px 16px;border-radius:99px;font-size:13.5px;font-weight:500;color:var(--muted);transition:.2s;background:var(--surface)}
+.filter:hover{color:var(--text);border-color:var(--clay)}
+.filter[aria-pressed="true"]{background:var(--clay);color:#fff;border-color:transparent}
+
+/* buttons */
+.btn{background:var(--clay);color:#fff;padding:14px 26px;border-radius:99px;font-weight:600;font-size:15px;transition:background .2s,transform .15s;display:inline-flex;align-items:center;gap:9px}
+.btn:hover{background:var(--clay-deep);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn .i{color:currentColor}
+.btn.block{width:100%;justify-content:center}
+.btn.ghost{background:transparent;border:1px solid var(--line-2);color:var(--text);padding:11px 16px}
+.btn.ghost:hover{border-color:var(--clay);background:var(--surface)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;background:var(--muted-2)}
+
+/* detail layout */
+.detail{display:grid;grid-template-columns:300px 1fr;gap:44px;align-items:start}
+.detail .poster-lg{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);position:sticky;top:calc(var(--bar-h) + var(--nav-h) + 20px)}
+.detail h1{font-family:var(--fd);font-size:40px;font-weight:500;letter-spacing:-.8px;line-height:1.06}
+.tags{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.tag{font-size:12.5px;border:1px solid var(--line-2);padding:6px 13px;border-radius:99px;color:var(--muted)}
+
+/* venue rows */
+.vrow{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px;cursor:pointer;transition:.2s}
+.vrow:hover{border-color:var(--clay)}
+.vrow .vinfo{flex:1}
+.vrow .vinfo .t{font-weight:600;font-size:16px}
+.vrow .vinfo .meta{color:var(--muted);font-size:13px;margin-top:2px}
+.vrow .go{color:var(--clay);display:inline-flex}
+.vrow+.vrow{margin-top:12px}
+
+/* times / slots */
+.times{display:flex;gap:11px;flex-wrap:wrap;margin-top:10px}
+.time{border:1px solid var(--line-2);padding:11px 17px;border-radius:var(--r-sm);font-weight:600;font-size:14px;color:var(--good);transition:.15s;background:var(--surface)}
+.time:hover{border-color:var(--good)}
+.time[aria-pressed="true"]{background:var(--good);color:#fff;border-color:transparent}
+
+/* seat map */
+.seatbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:36px 28px 28px}
+.screen-curve{margin:6px auto 8px;max-width:520px;height:30px;border-radius:50%/100% 100% 0 0;border-top:2px solid var(--clay)}
+.screen-label{text-align:center;color:var(--muted-2);font-size:11px;letter-spacing:4px;margin-bottom:30px;text-transform:uppercase}
+.seatmap{display:flex;flex-direction:column;gap:9px;align-items:center;margin-bottom:26px}
+.seat-row{display:flex;gap:9px;align-items:center}
+.seat-row .rl{width:20px;color:var(--muted-2);font-size:12px;text-align:center}
+.seat{width:30px;height:30px;border-radius:6px 6px 8px 8px;border:1px solid var(--line-2);background:var(--surface);font-size:10px;color:var(--muted-2);transition:.12s}
+.seat:hover:not(.taken){border-color:var(--clay);transform:scale(1.12);color:var(--text)}
+.seat.taken{background:var(--surface-2);opacity:.5;cursor:not-allowed}
+.seat.sel{background:var(--clay);color:#fff;border-color:transparent}
+.seat.suggest{box-shadow:0 0 0 2px var(--amber) inset}
+.legend{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{width:15px;height:15px;border-radius:5px;display:inline-block;vertical-align:-3px;margin-right:7px;border:1px solid var(--line-2)}
+.suggest-bar{display:flex;gap:11px;flex-wrap:wrap;margin:6px 0 22px}
+.sg{border:1px solid var(--amber);color:var(--amber);background:transparent;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;transition:.2s}
+.sg:hover{background:var(--amber);color:#fff}
+
+/* qty stepper */
+.stepper{display:flex;gap:0;align-items:center;border:1px solid var(--line-2);border-radius:99px;width:fit-content;overflow:hidden;background:var(--surface)}
+.stepper button{width:44px;height:44px;font-size:20px;color:var(--text);transition:.2s}
+.stepper button:hover{background:var(--surface-2)}
+.stepper .val{min-width:46px;text-align:center;font-weight:600;font-size:16px}
+
+/* sticky checkout bar */
+.checkout-bar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(720px,calc(100% - 48px));background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px 22px;display:flex;align-items:center;gap:18px;z-index:40;animation:rise .3s ease both}
+.checkout-bar .sumry{flex:1}
+.checkout-bar .sumry .l1{font-weight:600;font-size:15px}
+.checkout-bar .sumry .l2{color:var(--muted);font-size:13px;margin-top:2px}
+
+/* checkout sheet */
+.scrim{position:fixed;inset:0;background:rgba(31,28,24,.4);backdrop-filter:blur(4px);z-index:60;display:grid;place-items:center;padding:24px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{position:relative;width:min(540px,100%);max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);padding:32px;box-shadow:0 30px 80px -30px rgba(31,28,24,.5);animation:rise .3s ease both}
+.sheet h3{font-family:var(--fd);font-size:26px;font-weight:500;margin-bottom:4px}
+.sheet .close{position:absolute;top:24px;right:26px;color:var(--muted);display:inline-flex}
+.sheet .close:hover{color:var(--text)}
+.line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.line.total{border-bottom:none;font-size:17px;font-weight:600;padding-top:16px}
+.line.total .price{font-size:19px}
+.line .disc{color:var(--good)}
+.opt{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;margin-top:11px;cursor:pointer;transition:.2s;background:var(--surface)}
+.opt:hover{border-color:var(--clay)}
+.opt[aria-pressed="true"]{border-color:var(--clay);background:var(--clay-soft)}
+.opt .ic{width:38px;height:38px;border-radius:9px;background:var(--surface-2);display:grid;place-items:center;color:var(--clay-deep)}
+.opt .ic svg{display:block}
+.opt .ot{font-weight:600;font-size:14.5px}
+.opt .os{color:var(--muted);font-size:12.5px}
+.opt .save{margin-left:auto;color:var(--good);font-weight:600;font-size:13px}
+.field{width:100%;background:var(--surface);border:1px solid var(--line-2);color:var(--text);padding:13px 15px;border-radius:var(--r-sm);margin-top:11px;font-size:14px}
+.field:focus{outline:none;border-color:var(--clay)}
+.label-sm{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--clay-deep);font-weight:600;margin:22px 0 4px}
+.ticket{text-align:center}
+.ticket .big{color:var(--clay);margin-bottom:8px;display:flex;justify-content:center}
+.ticket .code{font-family:var(--fd);font-size:22px;letter-spacing:3px;color:var(--clay-deep);border:1px dashed var(--clay);border-radius:var(--r-sm);padding:13px;margin:18px 0}
+
+.empty{text-align:center;color:var(--muted);padding:60px 0}
+.perks{display:grid;gap:12px;margin-top:8px;grid-template-columns:1fr 1fr}
+.perk{display:flex;gap:13px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px}
+.perk .pk{color:var(--clay);display:inline-flex;flex-shrink:0;margin-top:2px}
+
+footer{border-top:1px solid var(--line);margin-top:60px;padding:40px 24px;color:var(--muted-2);font-size:13px}
+.foot-inner{max-width:var(--maxw);margin:0 auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot-inner .logo{font-size:18px}
+
+/* search: wrapper + live dropdown */
+.search-wrap{position:relative;flex:1;max-width:420px;margin-left:14px}
+.search-wrap .search{margin-left:0;max-width:none;width:100%}
+.search-pop{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);box-shadow:0 24px 60px -28px rgba(31,28,24,.5);padding:6px;z-index:60;max-height:60vh;overflow:auto}
+.pop-row{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:var(--r-sm);cursor:pointer}
+.pop-row:hover{background:var(--clay-soft)}
+.pop-row .i{color:var(--clay);flex-shrink:0}
+.pop-row .pr-t{font-weight:600;font-size:14px}
+.pop-row .pr-s{color:var(--muted);font-size:12px}
+.pop-all{padding:11px;font-size:13px;font-weight:600;color:var(--clay-deep);cursor:pointer;border-top:1px solid var(--line);margin-top:4px}
+.pop-all:hover{text-decoration:underline}
+.pop-empty{padding:16px;color:var(--muted);font-size:13.5px;text-align:center}
+
+/* round icon button + badge */
+.iconbtn{position:relative;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;transition:.2s;flex-shrink:0}
+.iconbtn:hover{border-color:var(--clay);color:var(--clay)}
+.iconbtn .i svg{display:block}
+.iconbtn .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--clay);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+
+/* search result rows */
+.rescard{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 20px;cursor:pointer;transition:.2s}
+.rescard:hover{border-color:var(--clay)}
+.rescard .ricon{width:42px;height:42px;border-radius:10px;background:var(--clay-soft);color:var(--clay-deep);display:grid;place-items:center;flex-shrink:0}
+.rescard .ricon svg{display:block}
+.rescard .rinfo{flex:1}
+.rescard .rtitle{font-weight:600;font-size:16px}
+.rescard .rsub{color:var(--muted);font-size:13px;margin-top:2px}
+.rescard .rtype{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--clay-deep);font-weight:600;white-space:nowrap}
+.rescard .go{color:var(--clay);display:inline-flex}
+.rescard+.rescard{margin-top:12px}
+
+/* booking ticket row */
+.bk{display:flex;align-items:center;gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 22px}
+.bk+.bk{margin-top:12px}
+.bk .bk-ic{width:44px;height:44px;border-radius:10px;background:var(--clay-soft);color:var(--clay-deep);display:grid;place-items:center;flex-shrink:0}
+.bk .bk-ic svg{display:block}
+.bk .bk-info{flex:1}
+.bk .bk-title{font-weight:600;font-size:16px;font-family:var(--fd)}
+.bk .bk-meta{color:var(--muted);font-size:13px;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bk .bk-code{font-family:var(--fd);font-size:15px;letter-spacing:2px;color:var(--clay-deep)}
+.bk .bk-amt{font-weight:600;color:var(--amber);text-align:right;white-space:nowrap}
+
+/* toast */
+.toast{position:fixed;left:50%;top:calc(var(--bar-h) + 16px);transform:translate(-50%,-12px);background:var(--text);color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px;z-index:80;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 16px 40px -18px rgba(31,28,24,.6);pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .i{color:var(--clay-soft)}
+
+.sec-head .link{cursor:pointer}
+
+@media (max-width:880px){
+  .detail{grid-template-columns:1fr}.detail .poster-lg{max-width:240px;position:static}
+  .hero{padding:36px 26px}.perks{grid-template-columns:1fr}.search-wrap{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:2px solid var(--clay);outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo" id="logo"><span class="mark">T</span>TIK<span class="z">ZEN</span></div>
+  <div class="search-wrap">
+    <label class="search"><span class="i" id="searchIco"></span><input id="searchInput" autocomplete="off" placeholder="Search movies, events, venues…" /></label>
+    <div class="search-pop" id="searchPop" hidden></div>
+  </div>
+  <div class="city"><span class="i" id="cityIco"></span><b id="cityName">Hyderabad</b><span class="i" id="cityCaret"></span></div>
+  <button class="iconbtn" id="bookingsBtn" aria-label="My Bookings"><span class="i" id="bookingsIco"></span><span class="badge" id="bookingsBadge" hidden></span></button>
+  <button class="signin">Sign in</button>
+</header>
+<nav class="nav"><div class="nav-inner" id="navInner"><span class="nav-pill" id="navPill"></span></div></nav>
+<main id="app"></main>
+<footer><div class="foot-inner">
+  <div class="logo"><span class="mark">T</span>TIK<span class="z">ZEN</span></div>
+  <div>Prototype build · Mock data, simulated payments · © 2026 TIKZEN</div>
+</div></footer>
+
+<script>
+"use strict";
+/* ===================== helpers ===================== */
+function el(tag, attrs, kids){
+  attrs = attrs || {}; var n = document.createElement(tag);
+  for (var k in attrs){ var v = attrs[k];
+    if (k === "class") n.className = v;
+    else if (k === "html") n.innerHTML = v;
+    else if (k.slice(0,2) === "on" && typeof v === "function") n.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? "" : v);
+  }
+  kids = (kids == null) ? [] : (Array.isArray(kids) ? kids : [kids]);
+  kids.forEach(function(c){ if (c==null) return; n.appendChild(c.nodeType ? c : document.createTextNode(c)); });
+  return n;
+}
+function xmlEsc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+var rupee = function(n){ return n === 0 ? "Free" : "₹" + n.toLocaleString("en-IN"); };
+
+/* ---- SVG icon system: 24×24, single clay accent via currentColor ---- */
+var ICONS = {
+  search:"<circle cx='11' cy='11' r='6.5'/><path d='m16 16 4.5 4.5'/>",
+  pin:"<path d='M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z'/><circle cx='12' cy='10' r='2.5'/>",
+  caret:"<path d='m6 9 6 6 6-6'/>",
+  chevron:"<path d='m9 6 6 6-6 6'/>",
+  arrow:"<path d='M5 12h14'/><path d='m13 6 6 6-6 6'/>",
+  close:"<path d='M6 6l12 12M18 6 6 18'/>",
+  star:"<path d='m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 17l-5.2 2.6 1-5.8L3.5 9.7l5.9-.9L12 3.5Z' fill='currentColor' stroke='none'/>",
+  sparkle:"<path d='M12 3c.6 4 1.4 4.8 5.4 5.4-4 .6-4.8 1.4-5.4 5.4-.6-4-1.4-4.8-5.4-5.4 4-.6 4.8-1.4 5.4-5.4Z'/><path d='M18.5 14.5c.3 1.7.8 2.2 2.5 2.5-1.7.3-2.2.8-2.5 2.5-.3-1.7-.8-2.2-2.5-2.5 1.7-.3 2.2-.8 2.5-2.5Z'/>",
+  bolt:"<path d='M13 2.5 5 13.5h6l-1 8 8-11h-6l1-8Z'/>",
+  clock:"<circle cx='12' cy='12' r='8.5'/><path d='M12 7.5V12l3 2'/>",
+  tag:"<path d='M3.6 12.4 11 5a2 2 0 0 1 1.4-.6H19a1 1 0 0 1 1 1v6.6a2 2 0 0 1-.6 1.4l-7.4 7.4a1.5 1.5 0 0 1-2.1 0l-6.3-6.3a1.5 1.5 0 0 1 0-2.1Z'/><circle cx='15.5' cy='8.5' r='1.2'/>",
+  grid:"<rect x='4' y='4' width='7' height='7' rx='1.5'/><rect x='13' y='4' width='7' height='7' rx='1.5'/><rect x='4' y='13' width='7' height='7' rx='1.5'/><rect x='13' y='13' width='7' height='7' rx='1.5'/>",
+  film:"<rect x='3.5' y='4.5' width='17' height='15' rx='2'/><path d='M8 4.5v15M16 4.5v15M3.5 9.5h4.5M3.5 14.5h4.5M16 9.5h4.5M16 14.5h4.5'/>",
+  ticket:"<path d='M3.5 8a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2 2 2 0 0 0 0-4Z'/><path d='M14.5 6.5v11'/>",
+  compass:"<circle cx='12' cy='12' r='8.5'/><path d='m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z'/>",
+  target:"<circle cx='12' cy='12' r='8.5'/><circle cx='12' cy='12' r='4.5'/><circle cx='12' cy='12' r='1'/>",
+  trophy:"<path d='M7 4.5h10v4a5 5 0 0 1-10 0v-4Z'/><path d='M7 6H4.5v1.5A3 3 0 0 0 7 10.4M17 6h2.5v1.5A3 3 0 0 1 17 10.4M9.5 14.5h5M9 19.5h6M12 14.5v3'/>",
+  utensils:"<path d='M5 3.5v6.5M7 3.5v6.5M9 3.5v6.5M7 10V20.5M16.5 3.5c-1.4 0-2.4 2-2.4 4.8s1 3.7 2.4 3.7V20.5'/>",
+  coffee:"<path d='M5 8.5h11v4.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8.5Z'/><path d='M16 9.5h2a2 2 0 0 1 0 4h-2'/><path d='M8 3.5c-.5.7-.5 1.3 0 2M11 3.5c-.5.7-.5 1.3 0 2'/>",
+  ferris:"<circle cx='12' cy='10.5' r='7.5'/><circle cx='12' cy='10.5' r='1.5'/><path d='M12 3v15M4.5 10.5h15M6.7 5.2l10.6 10.6M17.3 5.2 6.7 15.8M10 21h4M12 18v3'/>",
+  waves:"<path d='M3 9c1.8 0 1.8 1.4 4.3 1.4S9.4 9 11.5 9s2 1.4 4.2 1.4S18 9 21 9M3 14c1.8 0 1.8 1.4 4.3 1.4S9.4 14 11.5 14s2 1.4 4.2 1.4S18 14 21 14M3 19c1.8 0 1.8 1.4 4.3 1.4S9.4 19 11.5 19s2 1.4 4.2 1.4S18 19 21 19'/>",
+  gamepad:"<path d='M8 8.5h8a4 4 0 0 1 3.9 3.1l.7 3.4a2 2 0 0 1-3.7 1.3L15.5 14h-7l-1.4 2.3a2 2 0 0 1-3.7-1.3l.7-3.4A4 4 0 0 1 8 8.5Z'/><path d='M7 11v2.5M5.75 12.25h2.5M15 11.5h.01M17 13h.01'/>",
+  landmark:"<path d='M4 9.5 12 4l8 5.5M5 9.5h14M7 9.5v8M11 9.5v8M13 9.5v8M17 9.5v8M4 20.5h16'/>",
+  wrench:"<path d='M16.8 3.4a4.5 4.5 0 0 0-5.7 5.7l-6.4 6.4a2 2 0 0 0 2.8 2.8l6.4-6.4a4.5 4.5 0 0 0 5.7-5.7l-2.4 2.4-2.4-.4-.4-2.4 2.4-2.4Z'/>",
+  monument:"<path d='M12 3.2c1.5 1.3 2.3 2.8 2.3 4.6H9.7c0-1.8.8-3.3 2.3-4.6Z'/><path d='M9.7 7.8v11.4M14.3 7.8v11.4M7.8 11h8.4M6 19.2h12'/>",
+  smile:"<circle cx='12' cy='12' r='8.5'/><path d='M8.5 14c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8'/><path d='M9 9.5h.01M15 9.5h.01'/>",
+  monitor:"<rect x='3' y='4.5' width='18' height='12' rx='2'/><path d='M8.5 20h7M12 16.5V20'/>",
+  cricket:"<circle cx='7.5' cy='16.5' r='2.8'/><path d='M10 14.5 17 7.5a1.9 1.9 0 0 0-2.7-2.7L7.3 11.8'/><path d='m9.2 13.2 1.6 1.6'/>",
+  football:"<circle cx='12' cy='12' r='8.5'/><path d='M12 7.2l3.2 2.3-1.2 3.8h-4L8.8 9.5 12 7.2Z'/><path d='M12 3.5v3.7M5.3 9.5l2.9 2M18.7 9.5l-2.9 2M8.2 18.4l1.6-3M15.8 18.4l-1.6-3'/>",
+  shuttle:"<path d='M9 4h6l2 7H7l2-7Z'/><circle cx='12' cy='14.5' r='3'/><path d='M11 4v7M13 4v7'/>",
+  tennis:"<circle cx='12' cy='12' r='8.5'/><path d='M5.2 6.5c2.8 1.8 4.3 4.6 4.3 5.5s-1.5 3.7-4.3 5.5M18.8 6.5c-2.8 1.8-4.3 4.6-4.3 5.5s1.5 3.7 4.3 5.5'/>",
+  basketball:"<circle cx='12' cy='12' r='8.5'/><path d='M12 3.5v17M3.5 12h17M5.8 6c2.3 1.9 3.7 3.8 3.7 6s-1.4 4.1-3.7 6M18.2 6c-2.3 1.9-3.7 3.8-3.7 6s1.4 4.1 3.7 6'/>",
+  paddle:"<ellipse cx='10.5' cy='9' rx='6' ry='6.5'/><path d='m14 13.5 4.5 5a1.9 1.9 0 0 1-2.8 2.6l-4-4.7'/>",
+  pickle:"<rect x='4.5' y='3' width='11' height='13' rx='3.5'/><path d='m13 14.5 4.5 5.2a1.9 1.9 0 0 1-2.9 2.5l-3.6-4.2'/><path d='M8 7h.01M11.5 7h.01M8 10.5h.01M11.5 10.5h.01'/>",
+  card:"<rect x='3' y='5.5' width='18' height='13' rx='2.5'/><path d='M3 9.5h18M6.5 14.5h3'/>",
+  phone:"<rect x='7' y='3' width='10' height='18' rx='2.5'/><path d='M11 18h2'/>",
+  bank:"<path d='M4 9.5 12 4l8 5.5M5 9.5h14M6.5 10v7M10 10v7M14 10v7M17.5 10v7M4.5 20h15'/>",
+  home:"<path d='M4 11 12 4l8 7'/><path d='M6 9.5V20h12V9.5'/><path d='M10 20v-5h4v5'/>",
+  check:"<path d='M5 12.5 10 17l9-10'/>"
+};
+function svg(name, size){
+  size = size || 18;
+  var inner = ICONS[name] || "";
+  return "<svg xmlns='http://www.w3.org/2000/svg' width='"+size+"' height='"+size+"' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'>"+inner+"</svg>";
+}
+function icon(name, size){ return el("span", {class:"i", html:svg(name, size)}); }
+function rating(r){ return el("span", {class:"rating"}, [icon("star",13), r.toFixed(1)]); }
+function crumbs(items){
+  var wrap = el("nav", {class:"crumbs"});
+  items.forEach(function(c, i){
+    if (i) wrap.appendChild(el("span", {class:"sep"}, "/"));
+    if (c.to) wrap.appendChild(el("button", {onclick:c.to}, c.label));
+    else wrap.appendChild(el("span", {style:"color:var(--text)"}, c.label));
+  });
+  return wrap;
+}
+function distancePill(km, mins){
+  return el("span", {class:"dist"}, [icon("pin",13), el("b", {}, km + " km"), mins?" · ":"", mins?el("b",{},mins+" min"):""]);
+}
+function stepper(initial, onChange){
+  var val = initial;
+  var v = el("span", {class:"val"}, String(val));
+  function set(d){ val = Math.max(1, val + d); v.textContent = String(val); onChange(val); }
+  return { node: el("div", {class:"stepper"}, [
+      el("button",{onclick:function(){set(-1)},"aria-label":"decrease"},"−"), v,
+      el("button",{onclick:function(){set(1)},"aria-label":"increase"},"+")]),
+    get:function(){return val;} };
+}
+
+/* ===================== mock data ===================== */
+var CITY = "Hyderabad";
+function poster(seed){
+  var t = xmlEsc(seed);
+  var sv = "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='430'>"+
+    "<rect width='300' height='430' fill='hsl(32,26%,92%)'/>"+
+    "<rect width='300' height='262' fill='hsl(20,24%,28%)'/>"+
+    "<circle cx='150' cy='118' r='44' fill='none' stroke='hsl(18,32%,62%)' stroke-width='1.5'/>"+
+    "<circle cx='150' cy='118' r='6' fill='hsl(18,40%,66%)'/>"+
+    "<text x='150' y='318' font-family='Georgia, serif' font-style='italic' font-size='21' fill='hsl(20,22%,26%)' text-anchor='middle'>"+t+"</text>"+
+    "</svg>";
+  return "data:image/svg+xml;utf8," + encodeURIComponent(sv);
+}
+var movies = [
+  {id:"m1",title:"Neon Skyline",genres:["Action","Thriller"],rating:8.4,langs:["Telugu","Hindi"],cert:"UA",runtime:148},
+  {id:"m2",title:"Monsoon Letters",genres:["Drama","Romance"],rating:7.9,langs:["Telugu"],cert:"U",runtime:132},
+  {id:"m3",title:"Quantum Heist",genres:["Sci-Fi","Action"],rating:8.1,langs:["English","Hindi"],cert:"UA",runtime:161},
+  {id:"m4",title:"The Last Comic",genres:["Comedy"],rating:7.2,langs:["Hindi"],cert:"UA",runtime:119},
+  {id:"m5",title:"Cinder & Ash",genres:["Fantasy","Adventure"],rating:8.7,langs:["English"],cert:"UA",runtime:155},
+  {id:"m6",title:"Silent Harbor",genres:["Mystery","Crime"],rating:7.6,langs:["Telugu","Tamil"],cert:"A",runtime:138},
+  {id:"m7",title:"Voltage",genres:["Action"],rating:7.4,langs:["Hindi"],cert:"UA",runtime:127},
+  {id:"m8",title:"Paper Moons",genres:["Drama"],rating:8.0,langs:["English","Telugu"],cert:"U",runtime:141}
+];
+movies.forEach(function(m){ m.poster = poster(m.title); });
+var theatres = [
+  {id:"t1",name:"PVR Nexus Mall",area:"Kukatpally",distanceKm:2.3,travelMins:9,formats:["2D","IMAX"]},
+  {id:"t2",name:"INOX GVK One",area:"Banjara Hills",distanceKm:5.1,travelMins:18,formats:["2D","3D"]},
+  {id:"t3",name:"AMB Cinemas",area:"Gachibowli",distanceKm:7.8,travelMins:24,formats:["2D","3D","IMAX"]},
+  {id:"t4",name:"Asian Mukta A2",area:"Miyapur",distanceKm:3.4,travelMins:12,formats:["2D"]}
+];
+var showtimes = ["10:15 AM","1:30 PM","4:45 PM","7:00 PM","10:20 PM"];
+var eventCategories = ["Conferences & Meetings","TV Screenings","Concerts","Shows & Programs","Fests","Art Exhibitions","Social Mixers","Auditions"];
+var events = [
+  {id:"e1",title:"Sunburn Arena ft. Variate",cat:"Concerts",when:"today",date:"Tonight · 7:00 PM",venue:"Hitex Grounds",price:1499},
+  {id:"e2",title:"Hyderabad Comedy Fest",cat:"Shows & Programs",when:"week",date:"Sat · 8:00 PM",venue:"Shilpakala Vedika",price:799},
+  {id:"e3",title:"TEDx Tank Bund",cat:"Conferences & Meetings",when:"week",date:"Sun · 10:00 AM",venue:"T-Hub",price:999},
+  {id:"e4",title:"Indie Film Screening",cat:"TV Screenings",when:"today",date:"Tonight · 9:00 PM",venue:"Lamakaan",price:299},
+  {id:"e5",title:"Deccan Art Biennale",cat:"Art Exhibitions",when:"month",date:"All month",venue:"State Gallery of Art",price:199},
+  {id:"e6",title:"Founders Social Mixer",cat:"Social Mixers",when:"week",date:"Fri · 6:30 PM",venue:"Roastery Coffee",price:499},
+  {id:"e7",title:"Classical Night: Veena & Tabla",cat:"Shows & Programs",when:"month",date:"Next month",venue:"Ravindra Bharathi",price:599},
+  {id:"e8",title:"Theatre Auditions: Open Call",cat:"Auditions",when:"week",date:"Thu · 4:00 PM",venue:"Sutradhar Studio",price:0}
+];
+var activityCategories = [
+  {key:"cafes",label:"Theme Cafés",icon:"coffee"},{key:"themeparks",label:"Theme Parks",icon:"ferris"},
+  {key:"waterparks",label:"Water Parks",icon:"waves"},{key:"gamezones",label:"Game Zones",icon:"gamepad"},
+  {key:"museums",label:"Museums",icon:"landmark"},{key:"workshops",label:"Workshops",icon:"wrench"},
+  {key:"adventures",label:"Adventures",icon:"compass"},{key:"monuments",label:"Monuments",icon:"monument"},
+  {key:"kids",label:"Kids' Fun",icon:"smile"},{key:"egames",label:"E-Games",icon:"monitor"}
+];
+var activities = [
+  {id:"a1",cat:"cafes",title:"Pawsome Puppy Café",area:"Jubilee Hills",distanceKm:4.2,price:600},
+  {id:"a2",cat:"cafes",title:"Canvas & Coffee Art Café",area:"Madhapur",distanceKm:3.1,price:450},
+  {id:"a3",cat:"adventures",title:"Skyline Go-Karting",area:"Gachibowli",distanceKm:8.0,price:800},
+  {id:"a4",cat:"adventures",title:"Mystery Rooms: The Vault",area:"Banjara Hills",distanceKm:5.4,price:700},
+  {id:"a5",cat:"adventures",title:"ATV Offroad Trails",area:"Shamirpet",distanceKm:22.0,price:1200},
+  {id:"a6",cat:"waterparks",title:"Wave Republic",area:"Shamshabad",distanceKm:18.5,price:999},
+  {id:"a7",cat:"themeparks",title:"Wonderla Thrills",area:"Kukatpally",distanceKm:2.9,price:1399},
+  {id:"a8",cat:"museums",title:"Salar Jung Discovery",area:"Charminar",distanceKm:11.0,price:250},
+  {id:"a9",cat:"workshops",title:"Pottery Wheel Workshop",area:"Kondapur",distanceKm:6.2,price:850},
+  {id:"a10",cat:"egames",title:"Apex Esports Arena",area:"Hitech City",distanceKm:5.0,price:350},
+  {id:"a11",cat:"kids",title:"FunCity Kids Zone",area:"Forum Mall",distanceKm:4.8,price:500},
+  {id:"a12",cat:"monuments",title:"Golconda Sound & Light",area:"Golconda",distanceKm:13.0,price:180},
+  {id:"a13",cat:"gamezones",title:"Smaaash Game Zone",area:"Inorbit Mall",distanceKm:4.0,price:700},
+  {id:"a14",cat:"adventures",title:"Sky High Ziplining",area:"Moinabad",distanceKm:25.0,price:1500}
+];
+var sports = [
+  {key:"cricket",label:"Cricket",icon:"cricket"},{key:"football",label:"Football",icon:"football"},
+  {key:"badminton",label:"Badminton",icon:"shuttle"},{key:"tennis",label:"Tennis",icon:"tennis"},
+  {key:"basketball",label:"Basketball",icon:"basketball"},{key:"swimming",label:"Swimming",icon:"waves"},
+  {key:"tabletennis",label:"Table Tennis",icon:"paddle"},{key:"pickleball",label:"Pickleball",icon:"pickle"}
+];
+var playZones = [
+  {id:"z1",sport:"cricket",name:"BoxOut Cricket Arena",area:"Gachibowli",distanceKm:6.5,timings:"6 AM – 11 PM",price:1200},
+  {id:"z2",sport:"cricket",name:"Pitch Perfect Turf",area:"Kompally",distanceKm:14.0,timings:"5 AM – 12 AM",price:1000},
+  {id:"z3",sport:"football",name:"TurfZone 7s",area:"Madhapur",distanceKm:3.6,timings:"6 AM – 11 PM",price:1500},
+  {id:"z4",sport:"badminton",name:"SmashHouse Courts",area:"Kukatpally",distanceKm:2.4,timings:"6 AM – 10 PM",price:400},
+  {id:"z5",sport:"tennis",name:"Baseline Tennis Club",area:"Jubilee Hills",distanceKm:5.0,timings:"5 AM – 9 PM",price:600},
+  {id:"z6",sport:"basketball",name:"Hoops Factory",area:"Hitech City",distanceKm:4.7,timings:"7 AM – 11 PM",price:500},
+  {id:"z7",sport:"swimming",name:"AquaFit Olympic Pool",area:"Secunderabad",distanceKm:9.2,timings:"5 AM – 8 PM",price:300},
+  {id:"z8",sport:"tabletennis",name:"Spin City TT",area:"Ameerpet",distanceKm:7.1,timings:"9 AM – 10 PM",price:250},
+  {id:"z9",sport:"pickleball",name:"Dink Club",area:"Kondapur",distanceKm:6.0,timings:"6 AM – 10 PM",price:450}
+];
+var slots = ["6:00 AM","8:00 AM","10:00 AM","4:00 PM","6:00 PM","8:00 PM","10:00 PM"];
+var iplMatches = [
+  {id:"ipl1",title:"SRH vs CSK",type:"Match Ticket",date:"Apr 14 · 7:30 PM",venue:"Rajiv Gandhi Stadium",price:999},
+  {id:"ipl2",title:"SRH vs MI",type:"Match Ticket",date:"Apr 22 · 7:30 PM",venue:"Rajiv Gandhi Stadium",price:1199},
+  {id:"ipl3",title:"Finals Screening",type:"T20 Screening",date:"May 26 · 7:00 PM",venue:"Prism Club & Kitchen",price:499},
+  {id:"ipl4",title:"Playoffs Big-Screen Night",type:"T20 Screening",date:"May 20 · 7:00 PM",venue:"Hard Rock Café",price:599}
+];
+var iplPerks = ["Early-access ticket windows for TIKZEN members","Buy 4 get 1 free on group screenings","Free jersey raffle on match-day bookings","Fan-zone lounge upgrades at partner venues"];
+var restaurants = [
+  {id:"r1",name:"Bawarchi Royale",cuisine:"Hyderabadi · Biryani",area:"RTC X Roads",distanceKm:8.5,rating:4.5,offer:"20% off total bill"},
+  {id:"r2",name:"Tofu & Thyme",cuisine:"Pan-Asian · Vegan",area:"Jubilee Hills",distanceKm:5.2,rating:4.6,offer:"Free mocktail per guest"},
+  {id:"r3",name:"Skyloft Grill",cuisine:"Continental · Rooftop",area:"Gachibowli",distanceKm:7.0,rating:4.4,offer:"Complimentary dessert"},
+  {id:"r4",name:"Coastal Tadka",cuisine:"South Indian · Seafood",area:"Madhapur",distanceKm:3.3,rating:4.3,offer:"15% off on pre-booking"},
+  {id:"r5",name:"La Pizzeria Vera",cuisine:"Italian · Wood-fired",area:"Banjara Hills",distanceKm:5.8,rating:4.7,offer:"1+1 on pizzas"},
+  {id:"r6",name:"Spice Route Lounge",cuisine:"North Indian · Bar",area:"Hitech City",distanceKm:4.9,rating:4.2,offer:"Happy hours till 8 PM"}
+];
+var offers = [
+  {id:"o1",label:"TIKZEN First Booking — 10% off",type:"pct",value:10,scope:"all"},
+  {id:"o2",label:"HDFC Cards — ₹150 off above ₹999",type:"flat",value:150,scope:"card"},
+  {id:"o3",label:"Weekend Saver — 15% off events",type:"pct",value:15,scope:"events"},
+  {id:"o4",label:"UPI Pay — ₹50 cashback",type:"flat",value:50,scope:"all"}
+];
+function catLabel(key){ var c=activityCategories.filter(function(x){return x.key===key;})[0]; return c?c.label:""; }
+
+/* ===================== checkout ===================== */
+function openCheckout(booking){
+  var base = booking.lines.reduce(function(s,l){return s+l.amount;},0);
+  var payMethod = "card", chosenOffer = null;
+  var scrim = el("div", {class:"scrim", onclick:function(e){ if(e.target===scrim) scrim.remove(); }});
+  var sheet = el("div", {class:"sheet"}); scrim.appendChild(sheet);
+  function applicable(){ return offers.filter(function(o){ return o.scope==="all"||o.scope===booking.scope||(o.scope==="card"&&payMethod==="card"); }); }
+  function discount(){ if(!chosenOffer) return 0; return chosenOffer.type==="pct"?Math.round(base*chosenOffer.value/100):Math.min(chosenOffer.value,base); }
+  function render(){
+    sheet.innerHTML = "";
+    var total = Math.max(0, base - discount());
+    sheet.appendChild(el("button",{class:"close",html:svg("close",22),onclick:function(){scrim.remove();},"aria-label":"Close"}));
+    sheet.appendChild(el("h3",{},"Checkout"));
+    sheet.appendChild(el("p",{style:"color:var(--muted);font-size:14px;margin-bottom:10px"},booking.title));
+    booking.lines.forEach(function(l){ sheet.appendChild(el("div",{class:"line"},[el("span",{},l.label),el("span",{},rupee(l.amount))])); });
+    sheet.appendChild(el("div",{class:"label-sm"},"Payment method"));
+    [{k:"card",ic:"card",t:"Credit / Debit Card",s:"Visa · Mastercard · RuPay"},
+     {k:"upi",ic:"phone",t:"UPI",s:"GPay · PhonePe · Paytm"},
+     {k:"netbanking",ic:"bank",t:"Net Banking",s:"All major banks"}].forEach(function(m){
+      sheet.appendChild(el("div",{class:"opt","aria-pressed":payMethod===m.k,onclick:function(){
+        payMethod=m.k; if(chosenOffer && applicable().indexOf(chosenOffer)<0) chosenOffer=null; render();
+      }},[el("div",{class:"ic",html:svg(m.ic,18)}),el("div",{},[el("div",{class:"ot"},m.t),el("div",{class:"os"},m.s)])]));
+    });
+    if(payMethod==="card"){
+      sheet.appendChild(el("input",{class:"field",placeholder:"Card number",inputmode:"numeric"}));
+      sheet.appendChild(el("div",{style:"display:flex;gap:11px"},[
+        el("input",{class:"field",placeholder:"MM / YY",style:"flex:1"}),
+        el("input",{class:"field",placeholder:"CVV",style:"flex:1",inputmode:"numeric"})]));
+    }
+    sheet.appendChild(el("div",{class:"label-sm"},"Available offers"));
+    var offs = applicable();
+    if(!offs.length) sheet.appendChild(el("p",{class:"os",style:"color:var(--muted)"},"No offers for this selection."));
+    offs.forEach(function(o){
+      var sel = chosenOffer && chosenOffer.id===o.id;
+      sheet.appendChild(el("div",{class:"opt","aria-pressed":sel,onclick:function(){ chosenOffer=sel?null:o; render(); }},
+        [el("div",{class:"ic",html:svg("tag",18)}),el("div",{},[el("div",{class:"ot"},o.label)]),el("div",{class:"save"},sel?"Applied":"Apply")]));
+    });
+    sheet.appendChild(el("div",{style:"margin-top:20px"}));
+    sheet.appendChild(el("div",{class:"line"},[el("span",{},"Subtotal"),el("span",{},rupee(base))]));
+    if(discount()>0) sheet.appendChild(el("div",{class:"line"},[el("span",{class:"disc"},"Discount"),el("span",{class:"disc"},"− "+rupee(discount()))]));
+    sheet.appendChild(el("div",{class:"line total"},[el("span",{},"To pay"),el("span",{class:"price"},rupee(total))]));
+    sheet.appendChild(el("button",{class:"btn block",style:"margin-top:20px",onclick:function(){ confirmPay(total); }},"Pay "+rupee(total)));
+  }
+  function confirmPay(total){
+    var code = "TKZ-" + Math.random().toString(36).slice(2,8).toUpperCase();
+    saveBooking({code:code,title:booking.title,total:total,method:payMethod.toUpperCase(),ts:Date.now()});
+    updateBookingsBadge(); toast("Booking confirmed · "+code);
+    sheet.innerHTML = "";
+    sheet.appendChild(el("button",{class:"close",html:svg("close",22),onclick:function(){scrim.remove();}}));
+    sheet.appendChild(el("div",{class:"ticket"},[
+      el("div",{class:"big",html:svg("ticket",46)}),el("h3",{},"Booking confirmed"),
+      el("p",{style:"color:var(--muted);font-size:14px"},booking.title),
+      el("div",{class:"code"},code),
+      el("p",{style:"color:var(--muted);font-size:13px"},"Paid "+rupee(total)+" · "+payMethod.toUpperCase()),
+      el("button",{class:"btn block",style:"margin-top:22px",onclick:function(){scrim.remove();}},"Done")]));
+  }
+  render(); document.body.appendChild(scrim);
+}
+function clearBars(){ var b=document.querySelectorAll("body > .checkout-bar"); for(var i=0;i<b.length;i++) b[i].remove(); }
+
+/* ===================== views ===================== */
+var App, NavInner, openTarget=null, searchQuery="";
+/* deep-open: lets search results jump straight to an item's detail */
+function startView(tab, finder, openFn, listFn){
+  var ot=openTarget; openTarget=null;
+  if(ot && ot.tab===tab && ot.id){ var it=finder(ot.id); if(it){ openFn(it); return; } }
+  listFn();
+}
+function heroBlock(eyebrow, html, sub, chips){
+  var h = el("section",{class:"hero"},[
+    el("div",{class:"eyebrow"},eyebrow),
+    el("h1",{html:html}),
+    el("p",{},sub)]);
+  if(chips){ var c=el("div",{class:"chips"}); chips.forEach(function(x){ c.appendChild(el("span",{class:"chip"},[icon(x.icon,15), x.label])); }); h.appendChild(c); }
+  return h;
+}
+
+/* ---- Movies ---- */
+function moviesView(){
+  var root = el("div",{class:"view"}); App.appendChild(root);
+  var SEAT_PRICE = 220;
+  function list(){
+    root.innerHTML="";
+    root.appendChild(heroBlock("Now showing in "+CITY,"Catch the <em>big screen</em> near you.",
+      "Pick a film, find the closest theatre with live travel times, and lock in the best seats in seconds.",
+      [{icon:"film",label:"8 films this week"},{icon:"ticket",label:"Instant e-tickets"},{icon:"pin",label:"Nearest-first"}]));
+    root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"In cinemas"),el("h2",{},"Trending now")]),el("span",{class:"link"},"All films")]));
+    var grid = el("div",{class:"grid posters stagger"});
+    movies.forEach(function(m){
+      grid.appendChild(el("div",{class:"poster",onclick:function(){detail(m);}},[
+        el("div",{class:"imgwrap"},[
+          el("img",{src:m.poster,alt:m.title}),
+          el("div",{class:"rtag"},[icon("star",12),m.rating.toFixed(1)])]),
+        el("div",{class:"body"},[
+          el("div",{class:"t"},m.title),
+          el("div",{class:"meta"},m.genres.join(", ")+" · "+m.cert)])]));
+    });
+    root.appendChild(grid);
+  }
+  function detail(m){
+    root.innerHTML="";
+    var venues = theatres.slice().sort(function(a,b){return a.distanceKm-b.distanceKm;});
+    root.appendChild(crumbs([{label:"Movies",to:list},{label:m.title}]));
+    var right = el("div",{},[
+      el("h1",{},m.title),
+      el("div",{class:"tags"}, m.genres.map(function(g){return el("span",{class:"tag"},g);})
+        .concat([el("span",{class:"tag"},m.cert),el("span",{class:"tag"},m.runtime+" min"),el("span",{class:"tag"},m.langs.join(" / "))])),
+      el("p",{style:"color:var(--muted);display:flex;align-items:center;gap:8px"},[rating(m.rating)," · Critics & audience favourite this week."]),
+      el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"Nearest first"),el("h2",{},"Choose a theatre")])]),
+      el("p",{class:"page-sub"},"Sorted by distance from you, with estimated travel time.")
+    ]);
+    venues.forEach(function(t){
+      right.appendChild(el("div",{class:"vrow",onclick:function(){showtimePick(m,t);}},[
+        el("div",{class:"vinfo"},[el("div",{class:"t"},t.name),el("div",{class:"meta"},t.area+" · "+t.formats.join(", "))]),
+        distancePill(t.distanceKm,t.travelMins), el("span",{class:"go",html:svg("chevron",20)})]));
+    });
+    root.appendChild(el("div",{class:"detail"},[
+      el("div",{class:"poster-lg"},[el("img",{src:m.poster,alt:m.title})]), right]));
+  }
+  function showtimePick(m,t){
+    root.innerHTML=""; var chosen=null;
+    var times = el("div",{class:"times"});
+    var go = el("button",{class:"btn",disabled:true,style:"margin-top:24px",onclick:function(){ if(chosen) seatMap(m,t,chosen); }},["Select seats ",icon("arrow",17)]);
+    showtimes.forEach(function(s){
+      var b = el("button",{class:"time",onclick:function(){ chosen=s; Array.prototype.forEach.call(times.children,function(c){c.setAttribute("aria-pressed",c===b);}); go.disabled=false; }},s);
+      times.appendChild(b);
+    });
+    root.appendChild(crumbs([{label:"Movies",to:list},{label:m.title,to:function(){detail(m);}},{label:t.name}]));
+    root.appendChild(el("h1",{class:"page-title"},t.name));
+    root.appendChild(el("p",{class:"page-sub"},t.area+" · "+m.title+" · "+m.langs[0]));
+    root.appendChild(el("div",{class:"label-sm"},"Showtimes today"));
+    root.appendChild(times); root.appendChild(go);
+  }
+  function seatMap(m,t,time){
+    root.innerHTML="";
+    var rows="ABCDEFGH".split(""), cols=14, taken={};
+    rows.forEach(function(r){ for(var c=1;c<=cols;c++) if(Math.random()<0.2) taken[r+c]=1; });
+    var selected={};
+    function block(size,prefer){
+      for(var i=0;i<prefer.length;i++){ var r=prefer[i];
+        for(var c=1;c<=cols-size+1;c++){ var b=[],ok=true;
+          for(var k=0;k<size;k++){ var id=r+(c+k); if(taken[id]){ok=false;break;} b.push(id); }
+          if(ok) return b; } }
+      return [];
+    }
+    var suggestions={ Family:block(4,["E","F","D","G","C"]), Friends:block(3,["F","G","H"]), Couple:block(2,["G","H"]) };
+    var sgFlat={}; Object.keys(suggestions).forEach(function(k){ suggestions[k].forEach(function(id){ sgFlat[id]=1; }); });
+    var grid=el("div",{class:"seatmap"});
+    function refresh(){
+      Array.prototype.forEach.call(grid.querySelectorAll(".seat"),function(s){ s.classList.toggle("sel",!!selected[s.getAttribute("data-id")]); });
+      var ids=Object.keys(selected).sort(); var n=ids.length;
+      bar.style.display=n?"flex":"none";
+      if(n){ sum.querySelector(".l1").textContent=n+" seat"+(n>1?"s":"")+" · "+ids.join(", ");
+        sum.querySelector(".l2").textContent=rupee(n*SEAT_PRICE); }
+    }
+    function apply(b){ if(!b.length) return; selected={}; b.forEach(function(id){selected[id]=1;}); refresh(); }
+    rows.forEach(function(r){
+      var rowEl=el("div",{class:"seat-row"},[el("span",{class:"rl"},r)]);
+      for(var c=1;c<=cols;c++){ (function(id,isTaken,isSg){
+        rowEl.appendChild(el("button",{class:"seat"+(isTaken?" taken":"")+(isSg?" suggest":""),"data-id":id,disabled:isTaken,
+          onclick:function(){ if(isTaken)return; if(selected[id])delete selected[id]; else selected[id]=1; refresh(); }}, String(id.slice(1))));
+      })(r+c, !!taken[r+c], !!sgFlat[r+c]); }
+      rowEl.appendChild(el("span",{class:"rl"},r));
+      grid.appendChild(rowEl);
+    });
+    var sgbar=el("div",{class:"suggest-bar"});
+    Object.keys(suggestions).forEach(function(k){ var b=suggestions[k]; if(!b.length)return;
+      sgbar.appendChild(el("button",{class:"sg",title:b.join(", "),onclick:function(){apply(b);}},[icon("sparkle",14),"Best for "+k+" · "+b.length+" seats"])); });
+    var sum=el("div",{class:"sumry"},[el("div",{class:"l1"}),el("div",{class:"l2"})]);
+    var bar=el("div",{class:"checkout-bar",style:"display:none"},[ sum,
+      el("button",{class:"btn",onclick:function(){
+        var ids=Object.keys(selected).sort();
+        openCheckout({title:m.title+" · "+t.name+" · "+time,scope:"all",
+          lines:ids.map(function(id){return {label:"Seat "+id,amount:SEAT_PRICE};})});
+      }},["Proceed to pay ",icon("arrow",17)]) ]);
+    root.appendChild(crumbs([{label:"Movies",to:list},{label:m.title,to:function(){detail(m);}},{label:t.name,to:function(){showtimePick(m,t);}},{label:time}]));
+    root.appendChild(el("h1",{class:"page-title"},"Choose your seats"));
+    root.appendChild(el("p",{class:"page-sub"},m.title+" · "+t.name+" · "+time));
+    root.appendChild(el("div",{class:"label-sm"},"Smart suggestions — best viewing blocks"));
+    root.appendChild(sgbar);
+    root.appendChild(el("div",{class:"seatbox"},[
+      el("div",{class:"screen-curve"}), el("div",{class:"screen-label"},"Screen this way"),
+      grid,
+      el("div",{class:"legend"},[
+        el("span",{},[el("i",{style:"background:var(--surface)"}),"Available"]),
+        el("span",{},[el("i",{style:"background:var(--clay);border-color:transparent"}),"Selected"]),
+        el("span",{},[el("i",{style:"background:var(--surface-2)"}),"Taken"]),
+        el("span",{},[el("i",{style:"box-shadow:0 0 0 2px var(--amber) inset"}),"Suggested"])])]));
+    document.body.appendChild(bar);
+    var obs=new MutationObserver(function(){ if(!document.body.contains(grid)){ bar.remove(); obs.disconnect(); } });
+    obs.observe(root,{childList:true}); refresh();
+  }
+  startView("movies",function(id){return movies.filter(function(x){return x.id===id;})[0];},detail,list);
+}
+
+/* ---- Events ---- */
+function eventsView(){
+  var root=el("div",{class:"view"}); App.appendChild(root);
+  var range="all", cat="all";
+  function list(){
+    root.innerHTML="";
+    root.appendChild(heroBlock("What's on in "+CITY,"Every <em>night out</em>, in one place.",
+      "Concerts, comedy, fests, exhibitions and mixers — filter by when you're free and what you love.",
+      [{icon:"sparkle",label:"Live this week"},{icon:"grid",label:"8 categories"},{icon:"bolt",label:"Skip the box office"}]));
+    var timeRow=el("div",{class:"filters"});
+    [["all","Anytime"],["today","Today"],["week","This week"],["month","This month"]].forEach(function(p){
+      timeRow.appendChild(el("button",{class:"filter","aria-pressed":range===p[0],onclick:function(){range=p[0];list();}},p[1])); });
+    var catRow=el("div",{class:"filters"});
+    catRow.appendChild(el("button",{class:"filter","aria-pressed":cat==="all",onclick:function(){cat="all";list();}},"All categories"));
+    eventCategories.forEach(function(c){ catRow.appendChild(el("button",{class:"filter","aria-pressed":cat===c,onclick:function(){cat=c;list();}},c)); });
+    root.appendChild(el("div",{class:"label-sm"},"When")); root.appendChild(timeRow);
+    root.appendChild(el("div",{class:"label-sm"},"Category")); root.appendChild(catRow);
+    var f=events.filter(function(e){return (range==="all"||e.when===range)&&(cat==="all"||e.cat===cat);});
+    if(!f.length){ root.appendChild(el("div",{class:"empty"},"No events match these filters. Try widening your search.")); return; }
+    var grid=el("div",{class:"grid cards stagger",style:"margin-top:22px"});
+    f.forEach(function(e){
+      grid.appendChild(el("div",{class:"card",onclick:function(){detail(e);}},[
+        el("div",{class:"banner"}),
+        el("div",{class:"cbody"},[
+          el("div",{class:"kicker"},e.cat),
+          el("div",{class:"t"},e.title),
+          el("div",{class:"meta"},e.date+" · "+e.venue),
+          el("div",{class:"row"},[
+            e.price?el("span",{class:"price"},[rupee(e.price),el("small",{}," onwards")]):el("span",{class:"free"},"Free entry"),
+            el("span",{class:"dist"},[icon("ticket",13),"Book"])])])]));
+    });
+    root.appendChild(grid);
+  }
+  function detail(e){
+    root.innerHTML="";
+    var tiers = e.price ? [{label:"General",amount:e.price},{label:"Premium",amount:Math.round(e.price*1.8)},{label:"VIP",amount:e.price*3}] : [{label:"Free RSVP",amount:0}];
+    var chosen=tiers[0];
+    var tierRow=el("div",{class:"times"});
+    tiers.forEach(function(t,i){ var b=el("button",{class:"time","aria-pressed":i===0,onclick:function(){ chosen=t; Array.prototype.forEach.call(tierRow.children,function(c){c.setAttribute("aria-pressed",c===b);}); }},t.label+" · "+rupee(t.amount)); tierRow.appendChild(b); });
+    root.appendChild(crumbs([{label:"Events",to:list},{label:e.title}]));
+    root.appendChild(el("section",{class:"hero"},[
+      el("div",{class:"eyebrow"},e.cat), el("h1",{},e.title), el("p",{},e.date+" · "+e.venue)]));
+    root.appendChild(el("div",{class:"label-sm"},"Select ticket")); root.appendChild(tierRow);
+    root.appendChild(el("button",{class:"btn",style:"margin-top:24px",onclick:function(){
+      openCheckout({title:e.title+" · "+e.date,scope:"events",lines:[{label:chosen.label+" ticket",amount:chosen.amount}]}); }},["Proceed to book ",icon("arrow",17)]));
+  }
+  startView("events",function(id){return events.filter(function(x){return x.id===id;})[0];},detail,list);
+}
+
+/* ---- Activities ---- */
+function activitiesView(){
+  var root=el("div",{class:"view"}); App.appendChild(root);
+  var cat="all";
+  function list(){
+    root.innerHTML="";
+    root.appendChild(heroBlock("Things to do in "+CITY,"Find your next <em>adventure</em>.",
+      "Theme cafés, parks, mystery rooms, go-karting and more — everything to do near you.",
+      [{icon:"compass",label:"14 experiences"},{icon:"coffee",label:"Puppy cafés"},{icon:"ferris",label:"Theme parks"}]));
+    root.appendChild(el("div",{class:"label-sm"},"Browse by category"));
+    var tiles=el("div",{class:"grid tiles stagger",style:"margin-bottom:8px"});
+    tiles.appendChild(el("div",{class:"tile"+(cat==="all"?" active":""),onclick:function(){cat="all";list();}},[el("div",{class:"ico",html:svg("sparkle",28)}),el("div",{class:"label"},"All")]));
+    activityCategories.forEach(function(c){ tiles.appendChild(el("div",{class:"tile"+(cat===c.key?" active":""),onclick:function(){cat=c.key;list();}},[el("div",{class:"ico",html:svg(c.icon,28)}),el("div",{class:"label"},c.label)])); });
+    root.appendChild(tiles);
+    var label = cat==="all"?"Near you":catLabel(cat);
+    root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"Nearby"),el("h2",{},label)])]));
+    var f=activities.filter(function(a){return cat==="all"||a.cat===cat;}).sort(function(a,b){return a.distanceKm-b.distanceKm;});
+    var grid=el("div",{class:"grid cards stagger"});
+    f.forEach(function(a){
+      grid.appendChild(el("div",{class:"card",onclick:function(){detail(a);}},[
+        el("div",{class:"banner"}),
+        el("div",{class:"cbody"},[
+          el("div",{class:"kicker"},catLabel(a.cat)),
+          el("div",{class:"t"},a.title),el("div",{class:"meta"},a.area),
+          el("div",{class:"row"},[distancePill(a.distanceKm),el("span",{class:"price"},rupee(a.price))])])]));
+    });
+    root.appendChild(grid);
+  }
+  function detail(a){
+    root.innerHTML=""; var slot=null;
+    var st=stepper(2,function(){});
+    var slotRow=el("div",{class:"times"});
+    slots.forEach(function(s){ slotRow.appendChild(el("button",{class:"time",onclick:function(){ slot=s; Array.prototype.forEach.call(slotRow.children,function(c){c.setAttribute("aria-pressed",c.textContent===s);}); go.disabled=false; }},s)); });
+    var go=el("button",{class:"btn",disabled:true,style:"margin-top:24px",onclick:function(){
+      openCheckout({title:a.title+" · "+slot+" · "+st.get()+" pax",scope:"all",lines:[{label:a.title+" × "+st.get(),amount:a.price*st.get()}]}); }},["Proceed to book ",icon("arrow",17)]);
+    root.appendChild(crumbs([{label:"Activities & Adventure",to:list},{label:a.title}]));
+    root.appendChild(el("section",{class:"hero"},[
+      el("div",{class:"eyebrow"},catLabel(a.cat)),
+      el("h1",{},a.title),el("p",{},a.area),
+      el("div",{style:"margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"},[distancePill(a.distanceKm),el("span",{class:"price",style:"font-size:19px"},rupee(a.price)+" / person")])]));
+    root.appendChild(el("div",{class:"label-sm"},"Pick a slot")); root.appendChild(slotRow);
+    root.appendChild(el("div",{class:"label-sm"},"Guests")); root.appendChild(st.node);
+    root.appendChild(go);
+  }
+  startView("activities",function(id){return activities.filter(function(x){return x.id===id;})[0];},detail,list);
+}
+
+/* ---- Play Zones ---- */
+function playZonesView(){
+  var root=el("div",{class:"view"}); App.appendChild(root);
+  function list(){
+    root.innerHTML="";
+    root.appendChild(heroBlock("Book & play in "+CITY,"Book a <em>court, turf or pool</em> in minutes.",
+      "Pick your sport — we'll show the nearest play zone with timings, distance and open slots.",
+      [{icon:"cricket",label:"8 sports"},{icon:"bolt",label:"Same-day slots"},{icon:"pin",label:"Nearest-first"}]));
+    root.appendChild(el("div",{class:"label-sm"},"Choose a sport"));
+    var tiles=el("div",{class:"grid tiles stagger"});
+    sports.forEach(function(s){ tiles.appendChild(el("div",{class:"tile",onclick:function(){zones(s);}},[el("div",{class:"ico",html:svg(s.icon,28)}),el("div",{class:"label"},s.label)])); });
+    root.appendChild(tiles);
+  }
+  function zones(sport){
+    root.innerHTML="";
+    var f=playZones.filter(function(z){return z.sport===sport.key;}).sort(function(a,b){return a.distanceKm-b.distanceKm;});
+    root.appendChild(crumbs([{label:"Play Zones",to:list},{label:sport.label}]));
+    root.appendChild(el("h1",{class:"page-title",style:"display:flex;align-items:center;gap:11px"},[icon(sport.icon,28),sport.label+" zones"]));
+    root.appendChild(el("p",{class:"page-sub"},"Nearest venues, sorted by distance."));
+    if(!f.length){ root.appendChild(el("div",{class:"empty"},"No zones listed for this sport yet.")); return; }
+    f.forEach(function(z){
+      root.appendChild(el("div",{class:"vrow",onclick:function(){book(sport,z);}},[
+        el("div",{class:"vinfo"},[el("div",{class:"t"},z.name),el("div",{class:"meta"},z.area+" · "+z.timings+" · "+rupee(z.price)+"/hr")]),
+        distancePill(z.distanceKm),el("span",{class:"go",html:svg("chevron",20)})]));
+    });
+  }
+  function book(sport,z){
+    root.innerHTML=""; var slot=null;
+    var st=stepper(1,function(){});
+    var slotRow=el("div",{class:"times"});
+    slots.forEach(function(s){ slotRow.appendChild(el("button",{class:"time",onclick:function(){ slot=s; Array.prototype.forEach.call(slotRow.children,function(c){c.setAttribute("aria-pressed",c.textContent===s);}); go.disabled=false; }},s)); });
+    var go=el("button",{class:"btn",disabled:true,style:"margin-top:24px",onclick:function(){
+      openCheckout({title:z.name+" · "+sport.label+" · "+slot+" · "+st.get()+"hr",scope:"all",lines:[{label:z.name+" ("+st.get()+" hr)",amount:z.price*st.get()}]}); }},["Proceed to book ",icon("arrow",17)]);
+    root.appendChild(crumbs([{label:"Play Zones",to:list},{label:sport.label,to:function(){zones(sport);}},{label:z.name}]));
+    root.appendChild(el("h1",{class:"page-title"},z.name));
+    root.appendChild(el("p",{class:"page-sub"},z.area+" · "+z.timings));
+    root.appendChild(el("div",{class:"label-sm"},"Start time")); root.appendChild(slotRow);
+    root.appendChild(el("div",{class:"label-sm"},"Duration (hours)")); root.appendChild(st.node);
+    root.appendChild(go);
+  }
+  startView("playzones",function(id){return playZones.filter(function(x){return x.id===id;})[0];},function(z){var sp=sports.filter(function(s){return s.key===z.sport;})[0];if(sp)zones(sp);else list();},list);
+}
+
+/* ---- IPL ---- */
+function iplView(){
+  var root=el("div",{class:"view"}); App.appendChild(root);
+  function cardFor(i){
+    return el("div",{class:"card",onclick:function(){ openCheckout({title:i.title+" · "+i.date,scope:"all",lines:[{label:i.type+" — "+i.title,amount:i.price}]}); }},[
+      el("div",{class:"banner"}),
+      el("div",{class:"cbody"},[el("div",{class:"kicker"},i.type),el("div",{class:"t"},i.title),el("div",{class:"meta"},i.venue),
+        el("div",{class:"row"},[el("span",{class:"meta"},i.date),el("span",{class:"price"},rupee(i.price))])])]);
+  }
+  var tickets=iplMatches.filter(function(i){return i.type==="Match Ticket";});
+  var screenings=iplMatches.filter(function(i){return i.type==="T20 Screening";});
+  root.appendChild(el("section",{class:"hero"},[
+    el("div",{class:"eyebrow"},"Season 2026"), el("h1",{html:"<em>IPL</em> tickets, screenings & fan perks."}),
+    el("p",{},"Stadium seats, big-screen watch parties and member-only offers — all in one place.")]));
+  root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"Stadium"),el("h2",{},"Match tickets")])]));
+  var g1=el("div",{class:"grid cards stagger"}); tickets.forEach(function(i){g1.appendChild(cardFor(i));}); root.appendChild(g1);
+  root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"Watch party"),el("h2",{},"T20 screenings")])]));
+  var g2=el("div",{class:"grid cards stagger"}); screenings.forEach(function(i){g2.appendChild(cardFor(i));}); root.appendChild(g2);
+  root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"Members only"),el("h2",{},"Exclusive perks")])]));
+  var perks=el("div",{class:"perks stagger"}); iplPerks.forEach(function(p){ perks.appendChild(el("div",{class:"perk"},[el("span",{class:"pk",html:svg("star",16)}),el("span",{},p)])); }); root.appendChild(perks);
+}
+
+/* ---- Dine Out ---- */
+function dineOutView(){
+  var root=el("div",{class:"view"}); App.appendChild(root);
+  var FEE=100;
+  function list(){
+    root.innerHTML="";
+    root.appendChild(heroBlock("Dining in "+CITY,"Reserve a table, <em>skip the wait</em>.",
+      "Pre-book at TIKZEN partner restaurants and unlock exclusive dining offers.",
+      [{icon:"utensils",label:"6 partners"},{icon:"tag",label:"Member offers"},{icon:"bolt",label:"Instant confirm"}]));
+    root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"Partner restaurants"),el("h2",{},"Near you")])]));
+    var grid=el("div",{class:"grid cards stagger"});
+    restaurants.slice().sort(function(a,b){return a.distanceKm-b.distanceKm;}).forEach(function(r){
+      grid.appendChild(el("div",{class:"card",onclick:function(){detail(r);}},[
+        el("div",{class:"banner"}),
+        el("div",{class:"cbody"},[
+          el("div",{class:"row",style:"margin-top:0"},[el("div",{class:"t"},r.name),rating(r.rating)]),
+          el("div",{class:"meta"},r.cuisine),el("div",{class:"meta"},r.area),
+          el("div",{class:"offerline"},[icon("tag",13),r.offer]),
+          el("div",{class:"row"},[distancePill(r.distanceKm),el("span",{class:"free"},"Book table")])])]));
+    });
+    root.appendChild(grid);
+  }
+  function detail(r){
+    root.innerHTML=""; var time=null;
+    var st=stepper(2,function(){});
+    var times=["12:30 PM","1:30 PM","7:00 PM","8:00 PM","9:30 PM"];
+    var timeRow=el("div",{class:"times"});
+    times.forEach(function(t){ timeRow.appendChild(el("button",{class:"time",onclick:function(){ time=t; Array.prototype.forEach.call(timeRow.children,function(c){c.setAttribute("aria-pressed",c.textContent===t);}); go.disabled=false; }},t)); });
+    var go=el("button",{class:"btn",disabled:true,style:"margin-top:24px",onclick:function(){
+      openCheckout({title:r.name+" · "+time+" · Table for "+st.get(),scope:"all",lines:[{label:"Reservation fee (table for "+st.get()+")",amount:FEE}]}); }},["Confirm reservation ",icon("arrow",17)]);
+    root.appendChild(crumbs([{label:"Dine Out",to:list},{label:r.name}]));
+    root.appendChild(el("section",{class:"hero"},[
+      el("div",{class:"eyebrow"},r.cuisine),
+      el("h1",{},r.name),el("p",{},r.area),
+      el("div",{style:"margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"},[rating(r.rating),el("span",{class:"dist"},[icon("tag",13),r.offer])])]));
+    root.appendChild(el("div",{class:"label-sm"},"Reservation time")); root.appendChild(timeRow);
+    root.appendChild(el("div",{class:"label-sm"},"Party size")); root.appendChild(st.node);
+    root.appendChild(el("p",{class:"page-sub",style:"margin-top:18px"},"A small refundable booking fee of "+rupee(FEE)+" holds your table and is adjusted against your bill."));
+    root.appendChild(go);
+  }
+  startView("dineout",function(id){return restaurants.filter(function(x){return x.id===id;})[0];},detail,list);
+}
+
+/* ===================== bookings persistence ===================== */
+var BK_KEY="tikzen_bookings";
+function loadBookings(){ try{ return JSON.parse(localStorage.getItem(BK_KEY)||"[]"); }catch(e){ return []; } }
+function saveBooking(b){ var arr=loadBookings(); arr.unshift(b); try{ localStorage.setItem(BK_KEY,JSON.stringify(arr)); }catch(e){} }
+function updateBookingsBadge(){
+  var n=loadBookings().length, b=document.getElementById("bookingsBadge");
+  if(!b) return; if(n){ b.textContent=n>99?"99+":n; b.hidden=false; } else b.hidden=true;
+}
+
+/* ===================== toast ===================== */
+function toast(msg){
+  var t=el("div",{class:"toast"},[icon("check",16),msg]);
+  document.body.appendChild(t);
+  requestAnimationFrame(function(){ t.classList.add("show"); });
+  setTimeout(function(){ t.classList.remove("show"); setTimeout(function(){ t.remove(); },320); },2800);
+}
+
+/* ===================== search ===================== */
+function searchAll(q){
+  q=(q||"").trim().toLowerCase(); if(!q) return [];
+  var res=[];
+  function add(type,tab,id,title,sub,ic){ res.push({type:type,tab:tab,id:id,title:title,sub:sub,icon:ic}); }
+  movies.forEach(function(m){ if((m.title+" "+m.genres.join(" ")).toLowerCase().indexOf(q)>=0) add("Movie","movies",m.id,m.title,m.genres.join(", ")+" · "+m.cert,"film"); });
+  events.forEach(function(e){ if((e.title+" "+e.cat+" "+e.venue).toLowerCase().indexOf(q)>=0) add("Event","events",e.id,e.title,e.date+" · "+e.venue,"ticket"); });
+  activities.forEach(function(a){ if((a.title+" "+a.area+" "+catLabel(a.cat)).toLowerCase().indexOf(q)>=0) add("Activity","activities",a.id,a.title,catLabel(a.cat)+" · "+a.area,(activityCategories.filter(function(c){return c.key===a.cat;})[0]||{}).icon||"compass"); });
+  restaurants.forEach(function(r){ if((r.name+" "+r.cuisine+" "+r.area).toLowerCase().indexOf(q)>=0) add("Dining","dineout",r.id,r.name,r.cuisine+" · "+r.area,"utensils"); });
+  playZones.forEach(function(z){ var sp=sports.filter(function(s){return s.key===z.sport;})[0]; if((z.name+" "+z.area+" "+(sp?sp.label:"")).toLowerCase().indexOf(q)>=0) add("Play Zone","playzones",z.id,z.name,(sp?sp.label:"")+" · "+z.area,sp?sp.icon:"target"); });
+  iplMatches.forEach(function(i){ if((i.title+" "+i.type+" "+i.venue).toLowerCase().indexOf(q)>=0) add("IPL","ipl",i.id,i.title,i.type+" · "+i.venue,"trophy"); });
+  return res;
+}
+function openItem(r){
+  closeSearchPop(); var si=document.getElementById("searchInput"); if(si) si.value="";
+  openTarget={tab:r.tab,id:r.id};
+  if(location.hash==="#"+r.tab) render(); else location.hash="#"+r.tab;
+}
+function searchResultCard(r){
+  return el("div",{class:"rescard",onclick:function(){ openItem(r); }},[
+    el("span",{class:"ricon",html:svg(r.icon,20)}),
+    el("div",{class:"rinfo"},[el("div",{class:"rtitle"},r.title),el("div",{class:"rsub"},r.sub)]),
+    el("span",{class:"rtype"},r.type),
+    el("span",{class:"go",html:svg("chevron",18)})]);
+}
+function closeSearchPop(){ var p=document.getElementById("searchPop"); if(p) p.hidden=true; }
+function renderSearchPop(q){
+  var pop=document.getElementById("searchPop"); if(!pop) return;
+  pop.innerHTML="";
+  if(!q){ pop.hidden=true; return; }
+  var res=searchAll(q);
+  if(!res.length){ pop.appendChild(el("div",{class:"pop-empty"},"No matches for “"+q+"”")); pop.hidden=false; return; }
+  res.slice(0,6).forEach(function(r){
+    pop.appendChild(el("div",{class:"pop-row",onclick:function(){ openItem(r); }},[
+      el("span",{class:"i",html:svg(r.icon,16)}),
+      el("div",{},[el("div",{class:"pr-t"},r.title),el("div",{class:"pr-s"},r.type+" · "+r.sub)])]));
+  });
+  pop.appendChild(el("div",{class:"pop-all",onclick:function(){ submitSearch(q); }},"See all "+res.length+" results for “"+q+"”"));
+  pop.hidden=false;
+}
+function submitSearch(q){ searchQuery=q; closeSearchPop(); if(location.hash==="#search") render(); else location.hash="#search"; }
+
+function searchView(){
+  var root=el("div",{class:"view"}); App.appendChild(root);
+  root.appendChild(el("div",{class:"sec-head",style:"margin-top:0"},[el("div",{},[el("div",{class:"eyebrow"},"Search"),el("h2",{},searchQuery?"Results":"Search TIKZEN")])]));
+  if(!searchQuery){ root.appendChild(el("div",{class:"empty"},"Type in the search bar above to find movies, events, activities, restaurants and play zones.")); return; }
+  var res=searchAll(searchQuery);
+  root.appendChild(el("p",{class:"page-sub"},res.length+" result"+(res.length!==1?"s":"")+" for “"+searchQuery+"”"));
+  if(!res.length){ root.appendChild(el("div",{class:"empty"},"Nothing matched “"+searchQuery+"”. Try another term.")); return; }
+  var order=["Movie","Event","Activity","Dining","Play Zone","IPL"], groups={};
+  res.forEach(function(r){ (groups[r.type]=groups[r.type]||[]).push(r); });
+  order.forEach(function(type){ if(!groups[type]) return;
+    root.appendChild(el("div",{class:"label-sm"},type+" ("+groups[type].length+")"));
+    groups[type].forEach(function(r){ root.appendChild(searchResultCard(r)); });
+  });
+}
+
+/* ===================== My Bookings ===================== */
+function bookingsView(){
+  var root=el("div",{class:"view"}); App.appendChild(root);
+  var arr=loadBookings();
+  var head=el("div",{class:"sec-head",style:"margin-top:0"},[el("div",{},[el("div",{class:"eyebrow"},"Your tickets"),el("h2",{},"My Bookings")])]);
+  if(arr.length) head.appendChild(el("span",{class:"link",onclick:function(){ localStorage.removeItem(BK_KEY); updateBookingsBadge(); toast("Bookings cleared"); render(); }},"Clear all"));
+  root.appendChild(head);
+  if(!arr.length){
+    root.appendChild(el("p",{class:"page-sub"},"Your confirmed bookings and ticket codes will show up here — saved on this device."));
+    root.appendChild(el("div",{class:"empty"},[
+      el("div",{style:"margin-bottom:18px"},"You haven't booked anything yet."),
+      el("button",{class:"btn",style:"margin:0 auto",onclick:function(){ location.hash="home"; }},[icon("compass",17),"Start exploring"])]));
+    return;
+  }
+  root.appendChild(el("p",{class:"page-sub"},arr.length+" confirmed booking"+(arr.length>1?"s":"")+" · saved on this device"));
+  var wrap=el("div",{class:"stagger"});
+  arr.forEach(function(b){
+    var d=new Date(b.ts);
+    wrap.appendChild(el("div",{class:"bk"},[
+      el("span",{class:"bk-ic",html:svg("ticket",22)}),
+      el("div",{class:"bk-info"},[
+        el("div",{class:"bk-title"},b.title),
+        el("div",{class:"bk-meta"},[el("span",{class:"bk-code"},b.code)," · "+b.method+" · "+d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})])]),
+      el("div",{class:"bk-amt"},rupee(b.total))]));
+  });
+  root.appendChild(wrap);
+}
+
+/* ===================== Home ===================== */
+function homeView(){
+  var root=el("div",{class:"view"}); App.appendChild(root);
+  var hero=el("section",{class:"hero"},[
+    el("div",{class:"eyebrow"},"Welcome to TIKZEN"),
+    el("h1",{html:"Everything you do <em>for fun</em> — booked in one place."}),
+    el("p",{},"Movies, live events, activities, play zones, IPL and dining across "+CITY+". Find it, pick a time, pay — done.")]);
+  var chips=el("div",{class:"chips"});
+  [{icon:"film",label:"Now showing",to:"movies"},{icon:"ticket",label:"Live events",to:"events"},{icon:"trophy",label:"IPL 2026",to:"ipl"}].forEach(function(x){
+    chips.appendChild(el("span",{class:"chip",onclick:function(){ location.hash=x.to; }},[icon(x.icon,15),x.label])); });
+  hero.appendChild(chips); root.appendChild(hero);
+
+  root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"Browse"),el("h2",{},"Explore TIKZEN")])]));
+  var tiles=el("div",{class:"grid tiles stagger"});
+  TABS.forEach(function(t){ if(t.id==="home") return;
+    tiles.appendChild(el("div",{class:"tile",onclick:function(){ location.hash=t.id; }},[el("div",{class:"ico",html:svg(t.ico,28)}),el("div",{class:"label"},t.label)])); });
+  root.appendChild(tiles);
+
+  root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"In cinemas"),el("h2",{},"Trending now")]),el("span",{class:"link",onclick:function(){ location.hash="movies"; }},"All films")]));
+  var pg=el("div",{class:"grid posters stagger"});
+  movies.slice(0,5).forEach(function(m){
+    pg.appendChild(el("div",{class:"poster",onclick:function(){ openTarget={tab:"movies",id:m.id}; location.hash="movies"; }},[
+      el("div",{class:"imgwrap"},[el("img",{src:m.poster,alt:m.title}),el("div",{class:"rtag"},[icon("star",12),m.rating.toFixed(1)])]),
+      el("div",{class:"body"},[el("div",{class:"t"},m.title),el("div",{class:"meta"},m.genres.join(", ")+" · "+m.cert)])])); });
+  root.appendChild(pg);
+
+  root.appendChild(el("div",{class:"sec-head"},[el("div",{},[el("div",{class:"eyebrow"},"Happening soon"),el("h2",{},"Events this week")]),el("span",{class:"link",onclick:function(){ location.hash="events"; }},"All events")]));
+  var eg=el("div",{class:"grid cards stagger"});
+  events.slice(0,3).forEach(function(e){
+    eg.appendChild(el("div",{class:"card",onclick:function(){ openTarget={tab:"events",id:e.id}; location.hash="events"; }},[
+      el("div",{class:"banner"}),
+      el("div",{class:"cbody"},[el("div",{class:"kicker"},e.cat),el("div",{class:"t"},e.title),el("div",{class:"meta"},e.date+" · "+e.venue),
+        el("div",{class:"row"},[ e.price?el("span",{class:"price"},[rupee(e.price),el("small",{}," onwards")]):el("span",{class:"free"},"Free entry"), el("span",{class:"dist"},[icon("ticket",13),"Book"]) ])])])); });
+  root.appendChild(eg);
+}
+
+/* ===================== router ===================== */
+var TABS=[
+  {id:"home",label:"Home",ico:"home",view:homeView},
+  {id:"movies",label:"Movies",ico:"film",view:moviesView},
+  {id:"events",label:"Events",ico:"ticket",view:eventsView},
+  {id:"activities",label:"Activities & Adventure",ico:"compass",view:activitiesView},
+  {id:"playzones",label:"Play Zones",ico:"target",view:playZonesView},
+  {id:"ipl",label:"IPL",ico:"trophy",view:iplView},
+  {id:"dineout",label:"Dine Out",ico:"utensils",view:dineOutView}
+];
+App=document.getElementById("app");
+NavInner=document.getElementById("navInner");
+var pill=document.getElementById("navPill");
+var links={};
+TABS.forEach(function(t){
+  var a=el("a",{class:"nav-link",href:"#"+t.id,"data-id":t.id},[el("span",{class:"ico",html:svg(t.ico,16)}),t.label]);
+  links[t.id]=a; NavInner.appendChild(a);
+});
+function movePill(id){ var a=links[id]; if(!a){pill.style.width="0";return;} pill.style.width=a.offsetWidth+"px"; pill.style.transform="translateX("+a.offsetLeft+"px)"; }
+function curId(){ return location.hash.replace("#","")||"home"; }
+function render(){
+  var id=curId();
+  clearBars(); closeSearchPop(); App.innerHTML="";
+  var tab=null;
+  for(var i=0;i<TABS.length;i++) if(TABS[i].id===id) tab=TABS[i];
+  var navId=tab?tab.id:null;
+  for(var k in links) links[k].setAttribute("aria-current", !!navId && k===navId);
+  movePill(navId);
+  if(id==="search") searchView();
+  else if(id==="bookings") bookingsView();
+  else if(tab) tab.view();
+  else { location.hash="home"; return; }
+  window.scrollTo(0,0);
+}
+document.getElementById("searchIco").innerHTML=svg("search",17);
+document.getElementById("cityIco").innerHTML=svg("pin",15);
+document.getElementById("cityCaret").innerHTML=svg("caret",14);
+document.getElementById("bookingsIco").innerHTML=svg("ticket",18);
+document.getElementById("bookingsBtn").addEventListener("click",function(){ location.hash="bookings"; });
+document.getElementById("logo").addEventListener("click",function(){ location.hash="home"; });
+/* live search wiring */
+var SI=document.getElementById("searchInput");
+SI.addEventListener("input",function(){ renderSearchPop(SI.value.trim()); });
+SI.addEventListener("focus",function(){ if(SI.value.trim()) renderSearchPop(SI.value.trim()); });
+SI.addEventListener("keydown",function(e){ if(e.key==="Enter"){ var q=SI.value.trim(); if(q) submitSearch(q); } });
+document.addEventListener("click",function(e){ var w=document.querySelector(".search-wrap"); if(w && !w.contains(e.target)) closeSearchPop(); });
+window.addEventListener("hashchange",render);
+window.addEventListener("resize",function(){ movePill(curId()); });
+document.getElementById("cityName").textContent=CITY;
+updateBookingsBadge();
+render();
+requestAnimationFrame(function(){ movePill(curId()); });
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ movePill(curId()); });
+</script>
+</body>
+</html>
